@@ -177,6 +177,10 @@
     networkmanager.enable = true;
   };
   nixpkgs.config.allowUnfree = true;
+  # Zotero bundles Firefox ESR 140 as its runtime; it went EOL 2026-10-13.
+  nixpkgs.config.permittedInsecurePackages = [
+    "firefox-esr-140-bin-unwrapped-140.17.0esr"
+  ];
   programs = {
     zsh.enable = true;
     nix-ld.enable = true;
@@ -205,7 +209,7 @@
       jack.enable = true;
     };
     cloudflare-warp.enable = true;
-    journald.extraConfig = "SystemMaxUse=300M";
+    journald.settings.Journal.SystemMaxUse = "300M";
     # Overlay network: phone/laptop reach this and each host without port
     # forwarding. Migration plan: run alongside the existing 22/8434
     # forwards first, close them at the router once tailnet proves stable.
@@ -215,17 +219,10 @@
     # kmscon replaces the VT gettys with a userspace console that can.
     kmscon = {
       enable = true;
-      fonts = [
-        {
-          name = "Iosevka Nerd Font";
-          package = pkgs.nerd-fonts.iosevka;
-        }
-        {
-          name = "Noto Sans Mono CJK KR";
-          package = pkgs.noto-fonts-cjk-sans;
-        }
-      ];
-      extraConfig = "font-size=14";
+      config = {
+        font-name = "Iosevka Nerd Font, Noto Sans Mono CJK KR";
+        font-size = 14;
+      };
     };
   };
   time.timeZone = "Asia/Seoul";

@@ -591,13 +591,6 @@ rec {
     depends = [ ];
     package = kdePackages.systemsettings;
   };
-  wacomtablet = {
-    name = "wacomtablet";
-    depends = [
-      systemsettings
-    ];
-    package = kdePackages.wacomtablet;
-  };
   wallpaper-engine-plugin = {
     name = "wallpaper-engine-plugin";
     depends = [
