@@ -8,6 +8,7 @@ let
   nixosSystem =
     hostconf:
     inputs.nixpkgs.lib.nixosSystem {
+      specialArgs.public-keys = import (self + "/public-keys.nix");
       modules = [
         hmModule
         inputs.status-api.nixosModules.default
