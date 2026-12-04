@@ -8,11 +8,11 @@
   imports = [
     ./hardware-configuration.nix
     ./sshd.nix
-    ../../modules/binary-cache.nix
-    ../../modules/greetd-sway.nix
-    ../../modules/status-web
-    ../../modules/webapps.nix
   ];
+  binary-cache.enable = true;
+  greetd-sway.enable = true;
+  status-web.enable = true;
+  webapps.enable = true;
   # 관리 콘솔에서 HTTPS Certificates를 켜야 발급된다 (DNS 탭).
   webapps.tls = {
     enable = true;

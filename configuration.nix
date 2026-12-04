@@ -1,6 +1,6 @@
 { pkgs, ... }: {
   imports = [
-    ./modules/kde
+    ./modules
   ];
   boot.loader = {
     efi.canTouchEfiVariables = true;

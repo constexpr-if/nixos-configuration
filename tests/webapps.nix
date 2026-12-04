@@ -35,6 +35,7 @@ in
       networking.hosts."127.0.0.1" = [ fqdn ];
       environment.systemPackages = [ pkgs.curl ];
 
+      webapps.enable = true;
       webapps.tls = {
         enable = true;
         inherit fqdn;

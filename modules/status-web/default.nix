@@ -18,6 +18,7 @@ let
   cfg = config.status-web;
 in
 {
+  options.status-web.enable = lib.mkEnableOption "tailnet 상태 페이지";
   options.status-web.frontend = lib.mkOption {
     type = lib.types.path;
     default = pkgs.status-web-frontend;
@@ -29,7 +30,9 @@ in
     '';
   };
 
-  config = {
+  config = lib.mkIf cfg.enable {
+    webapps.enable = true;
+
     # 데이터 서버. 소켓은 0660 root:nginx라 nginx만 붙을 수 있다.
     services.status-api = {
       enable = true;

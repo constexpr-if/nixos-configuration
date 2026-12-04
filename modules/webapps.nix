@@ -94,6 +94,7 @@ let
 in
 {
   options.webapps = {
+    enable = lib.mkEnableOption "tailnet 웹 앱 포털과 nginx vhost";
     hostName = lib.mkOption {
       type = lib.types.str;
       default = lib.toLower config.networking.hostName;
@@ -192,7 +193,7 @@ in
     };
   };
 
-  config = {
+  config = lib.mkIf cfg.enable {
     assertions = [
       {
         assertion =

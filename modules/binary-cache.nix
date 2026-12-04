@@ -1,3 +1,4 @@
+{ config, lib, ... }:
 {
   # 데스크톱 스토어(원격 빌드 결과 포함)를 노트북에 서명된 바이너리 캐시로 내준다.
   # cache.nixos.org에 없는 것(unfree 앱, 호스트 고유 구성물)을 노트북이
@@ -15,8 +16,12 @@
   #     | sudo install -m 0400 /dev/stdin /var/lib/secrets/harmonia.secret
   #   sudo sh -c 'nix key convert-secret-to-public < /var/lib/secrets/harmonia.secret'
   # 공개키는 노트북 설정의 trusted-public-keys에 들어간다.
-  services.harmonia.cache = {
-    enable = true;
-    signKeyPaths = [ "/var/lib/secrets/harmonia.secret" ];
+  options.binary-cache.enable = lib.mkEnableOption "harmonia 바이너리 캐시";
+
+  config = lib.mkIf config.binary-cache.enable {
+    services.harmonia.cache = {
+      enable = true;
+      signKeyPaths = [ "/var/lib/secrets/harmonia.secret" ];
+    };
   };
 }

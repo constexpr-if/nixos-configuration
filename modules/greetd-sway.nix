@@ -53,66 +53,70 @@ let
   '';
 in
 {
-  # Both would fight greetd over autovt@/display-manager.service.
-  services.kmscon.enable = lib.mkForce false;
-  services.displayManager.sddm.enable = lib.mkForce false;
+  options.greetd-sway.enable = lib.mkEnableOption "모든 VT의 greetd+tuigreet 로그인과 sway 세션";
 
-  # Registers the "Sway" wayland session and installs the wrapped binary.
-  programs.sway.enable = true;
+  config = lib.mkIf config.greetd-sway.enable {
+    # Both would fight greetd over autovt@/display-manager.service.
+    services.kmscon.enable = lib.mkForce false;
+    services.displayManager.sddm.enable = lib.mkForce false;
 
-  # Without PAM registration swaylock cannot verify the password and the
-  # session becomes unrecoverable once locked.
-  security.pam.services.swaylock = { };
+    # Registers the "Sway" wayland session and installs the wrapped binary.
+    programs.sway.enable = true;
 
-  # The plasma6 module wires pam_kwallet into "login" (TTY) and "kde"
-  # (screenlocker) only — SDDM would have brought its own. greetd is the
-  # actual login path here, so without this the login password never
-  # reaches kwalletd/ksecretd and every session starts with a wallet
-  # password prompt. Requires the wallet password to equal the login
-  # password.
-  security.pam.services.greetd.kwallet = {
-    enable = true;
-    package = pkgs.kdePackages.kwallet-pam;
-  };
+    # Without PAM registration swaylock cannot verify the password and the
+    # session becomes unrecoverable once locked.
+    security.pam.services.swaylock = { };
 
-  # Render wlroots compositors on the CPU; a console-replacement session
-  # doesn't need GLES and this keeps the GPU in its low-power state.
-  # Delete to switch sway back to GPU rendering.
-  environment.sessionVariables.WLR_RENDERER = "pixman";
-
-  services.greetd = {
-    enable = true;
-    useTextGreeter = true;
-    settings.default_session.command = tuigreetCmd;
-  };
-
-  # logind spawns autovt@ttyN.service when an unused VT is switched to;
-  # point it at a per-VT greetd instance (same pattern as the kmscon
-  # module). greetd only takes its VT from the config file, hence one
-  # generated config per tty.
-  systemd.services."greetd-vt@" = {
-    after = [
-      "systemd-user-sessions.service"
-      "getty@%i.service"
-    ];
-    unitConfig.Conflicts = [ "getty@%i.service" ];
-    serviceConfig = {
-      ExecStart = "${greetdVtLauncher} %I";
-      # Bring the login prompt back after logout.
-      Restart = "on-success";
-      IgnoreSIGPIPE = false;
-      SendSIGHUP = true;
-      TimeoutStopSec = "30s";
-      KeyringMode = "shared";
-      StandardInput = "tty";
-      StandardOutput = "tty";
-      StandardError = "journal";
-      TTYPath = "/dev/%I";
-      TTYReset = true;
-      TTYVHangup = true;
-      TTYVTDisallocate = true;
+    # The plasma6 module wires pam_kwallet into "login" (TTY) and "kde"
+    # (screenlocker) only — SDDM would have brought its own. greetd is the
+    # actual login path here, so without this the login password never
+    # reaches kwalletd/ksecretd and every session starts with a wallet
+    # password prompt. Requires the wallet password to equal the login
+    # password.
+    security.pam.services.greetd.kwallet = {
+      enable = true;
+      package = pkgs.kdePackages.kwallet-pam;
     };
-    restartIfChanged = false;
-    aliases = [ "autovt@.service" ];
+
+    # Render wlroots compositors on the CPU; a console-replacement session
+    # doesn't need GLES and this keeps the GPU in its low-power state.
+    # Delete to switch sway back to GPU rendering.
+    environment.sessionVariables.WLR_RENDERER = "pixman";
+
+    services.greetd = {
+      enable = true;
+      useTextGreeter = true;
+      settings.default_session.command = tuigreetCmd;
+    };
+
+    # logind spawns autovt@ttyN.service when an unused VT is switched to;
+    # point it at a per-VT greetd instance (same pattern as the kmscon
+    # module). greetd only takes its VT from the config file, hence one
+    # generated config per tty.
+    systemd.services."greetd-vt@" = {
+      after = [
+        "systemd-user-sessions.service"
+        "getty@%i.service"
+      ];
+      unitConfig.Conflicts = [ "getty@%i.service" ];
+      serviceConfig = {
+        ExecStart = "${greetdVtLauncher} %I";
+        # Bring the login prompt back after logout.
+        Restart = "on-success";
+        IgnoreSIGPIPE = false;
+        SendSIGHUP = true;
+        TimeoutStopSec = "30s";
+        KeyringMode = "shared";
+        StandardInput = "tty";
+        StandardOutput = "tty";
+        StandardError = "journal";
+        TTYPath = "/dev/%I";
+        TTYReset = true;
+        TTYVHangup = true;
+        TTYVTDisallocate = true;
+      };
+      restartIfChanged = false;
+      aliases = [ "autovt@.service" ];
+    };
   };
 }
