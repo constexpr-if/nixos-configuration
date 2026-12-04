@@ -17,9 +17,11 @@
   outputs =
     { flake-parts, ... }@inputs:
     flake-parts.lib.mkFlake { inherit inputs; } {
-      imports = [
+      imports = with flake-parts.flakeModules; [
+        easyOverlay
         ./flake/nixosConfigurations.nix
         ./flake/checks.nix
+        ./flake/overlays.nix
       ];
     };
 
